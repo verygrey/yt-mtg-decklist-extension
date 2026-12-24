@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "MTG Decks for YouTube",
+  "version": "1.2.0",
+  "description": "Shows each player's decklist next to Magic: The Gathering videos, using the deck links in the description.",
+  "minimum_chrome_version": "111",
+  "permissions": ["scripting"],
+  "host_permissions": [
+    "https://archidekt.com/*",
+    "https://manapool.com/*",
+    "https://www.mtggoldfish.com/*",
+    "https://tappedout.net/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["parser.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
