@@ -8,6 +8,8 @@
     :host(.wide) { position: fixed; inset: 64px 24px 24px; z-index: 2100; margin: 0 !important; }
     * { box-sizing: border-box; }
     .panel { background: var(--bg); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; max-height: 100%; }
+    /* beside the video: as tall as the video frame */
+    :host(.fit:not(.wide, .folded)) .panel { height: var(--video-height); }
     :host(.wide) .panel { height: 100%; box-shadow: 0 8px 40px #0008; }
     header { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 14px; }
     h2 { font-size: 16px; font-weight: 500; margin: 0; flex: 1; }
@@ -24,8 +26,8 @@
     .bar span { flex: 1; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bar a, .bar button { color: inherit; text-decoration: underline; padding: 0; white-space: nowrap; }
     .body { height: 460px; overflow-y: auto; }
-    :host(.wide) .body { height: auto; flex: 1; min-height: 0; }
-    .body.short, :host(.wide) .body.short { height: auto; flex: none; }
+    :host(.wide) .body, :host(.fit) .body { height: auto; flex: 1; min-height: 0; }
+    .body.short, :host(.wide) .body.short, :host(.fit) .body.short { height: auto; flex: none; }
     iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; color-scheme: light; }
     .note { padding: 6px 14px 16px; margin: 0; color: var(--dim); line-height: 1.4; }
     .action { margin: 0 14px 14px; padding: 8px 14px; border-radius: 18px; background: var(--on); color: var(--on-fg); font-weight: 500; }
@@ -89,6 +91,7 @@
     const fold = el('button');
     const setFolded = on => {
       content.hidden = wide.hidden = on;
+      host.classList.toggle('folded', on);
       fold.textContent = on ? 'Show' : 'Hide';
       fold.setAttribute('aria-expanded', String(!on));
       if (on) setWide(false);
@@ -264,6 +267,18 @@
     if (!target) return;
     if (host.parentElement !== target) target.prepend(host);
     host.classList.toggle('dark', document.documentElement.hasAttribute('dark'));
+    matchVideoHeight(host);
+  }
+
+  // When the panel starts level with the video, end it level too. In theater mode or a
+  // narrow window it sits below the video and keeps its own height.
+  function matchVideoHeight(host) {
+    if (document.fullscreenElement || host.classList.contains('wide')) return;
+    const video = document.querySelector('#movie_player')?.getBoundingClientRect();
+    const top = host.getBoundingClientRect().top;
+    const fits = !!video && Math.abs(video.top - top) < 40 && video.bottom - top >= 300;
+    host.classList.toggle('fit', fits);
+    if (fits) host.style.setProperty('--video-height', `${video.bottom - top}px`);
   }
 
   async function update() {
@@ -285,7 +300,10 @@
     const { host, start, stop } = buildPanel(decks);
     // YouTube builds and rearranges its columns late, so keep the panel in place.
     const timer = setInterval(() => place(host), 1000);
-    mine.stop = () => { clearInterval(timer); stop(); };
+    const resized = new ResizeObserver(() => place(host)); // follow the player at once
+    const player = document.querySelector('#movie_player');
+    if (player) resized.observe(player);
+    mine.stop = () => { clearInterval(timer); resized.disconnect(); stop(); };
     place(host);
     start();
   }
