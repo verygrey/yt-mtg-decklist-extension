@@ -1,10 +1,11 @@
 // Adds the decks panel to YouTube watch pages.
 (() => {
   const CSS = `
-    :host { display: block; margin-bottom: 16px; font-family: Roboto, Arial, sans-serif; font-size: 14px;
+    /* !important: YouTube's own reset would otherwise win over :host */
+    :host { display: block; margin: 0 0 16px !important; font-family: Roboto, Arial, sans-serif; font-size: 14px;
       --bg: #f2f2f2; --fg: #0f0f0f; --dim: #606060; --line: #0002; --chip: #0000000d; --on: #0f0f0f; --on-fg: #fff; color: var(--fg); }
     :host(.dark) { color-scheme: dark; --bg: #212121; --fg: #f1f1f1; --dim: #aaa; --line: #fff3; --chip: #ffffff1a; --on: #f1f1f1; --on-fg: #0f0f0f; }
-    :host(.wide) { position: fixed; inset: 64px 24px 24px; z-index: 2100; margin: 0; }
+    :host(.wide) { position: fixed; inset: 64px 24px 24px; z-index: 2100; margin: 0 !important; }
     * { box-sizing: border-box; }
     .panel { background: var(--bg); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; max-height: 100%; }
     :host(.wide) .panel { height: 100%; box-shadow: 0 8px 40px #0008; }
