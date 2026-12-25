@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MTG Decks for YouTube",
-  "version": "1.2.0",
+  "version": "1.5.2",
   "description": "Shows each player's decklist next to Magic: The Gathering videos, using the deck links in the description.",
   "minimum_chrome_version": "111",
   "permissions": ["scripting"],
@@ -9,7 +9,23 @@
     "https://archidekt.com/*",
     "https://manapool.com/*",
     "https://www.mtggoldfish.com/*",
-    "https://tappedout.net/*"
+    "https://tappedout.net/*",
+    "https://deckstats.net/*",
+    "https://manabox.app/*",
+    "https://www.mtgtop8.com/*",
+    "https://decks.win/*",
+    "https://infinite-api.tcgplayer.com/*",
+    "https://api.scryfall.com/*",
+    "https://*.aetherhub.com/*",
+    "https://*.mtgdecks.net/*",
+    "https://*.cubecobra.com/*",
+    "https://*.topdecked.com/*",
+    "https://*.melee.gg/*",
+    "https://*.mtgo.com/*",
+    "https://*.magic.gg/*",
+    "https://*.deckbox.org/*",
+    "https://*.edhrec.com/*",
+    "https://*.hareruyamtg.com/*"
   ],
   "background": { "service_worker": "background.js" },
   "content_scripts": [

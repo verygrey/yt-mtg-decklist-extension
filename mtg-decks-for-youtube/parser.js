@@ -2,24 +2,35 @@
 (() => {
   // To support another site, add a line. The first capture group is the deck id.
   // `view` says how the panel shows it: 'embed', 'api' (needs a
-  // loader in background.js), or 'link' (opened in a small window).
+  // loader in background.js), or 'link' (opened in a small window, where
+  // the user can have the list read).
   const SITES = [
     { site: 'moxfield', name: 'Moxfield', view: 'embed', rx: /^moxfield\.com\/(?:decks|embed)\/(?!(?:public|personal|liked|following)\b)([\w-]{6,})/i },
     { site: 'archidekt', name: 'Archidekt', view: 'api', rx: /^archidekt\.com\/(?:api\/)?decks\/(\d+)(?:\/([\w-]+))?/i },
     { site: 'manapool', name: 'Mana Pool', view: 'api', rx: /^manapool\.com\/lists\/([0-9a-f]{8}-[0-9a-f-]{27})/i },
     { site: 'mtggoldfish', name: 'MTGGoldfish', view: 'api', rx: /^mtggoldfish\.com\/((?:deck|archetype)\/(?!custom\b)[\w-]+)/i },
     { site: 'tappedout', name: 'TappedOut', view: 'api', rx: /^tappedout\.net\/mtg-decks\/([\w-]+)/i },
-    { site: 'deckstats', name: 'Deckstats', view: 'link', rx: /^deckstats\.net\/decks\/(\d+\/[\w-]+)/i },
+    { site: 'deckstats', name: 'Deckstats', view: 'api', rx: /^deckstats\.net\/decks\/(\d+(?:\/\d+)?)(?:-([\w-]+))?/i },
     { site: 'aetherhub', name: 'AetherHub', view: 'link', rx: /^aetherhub\.com\/((?:Deck|Metagame)\/[\w/-]+)/i },
-    { site: 'manabox', name: 'ManaBox', view: 'link', rx: /^manabox\.app\/decks\/([\w-]+)/i },
+    { site: 'manabox', name: 'ManaBox', view: 'api', rx: /^manabox\.app\/decks\/([\w-]+)/i },
     { site: 'melee', name: 'Melee', view: 'link', rx: /^melee\.gg\/(Decklist\/View\/[\w-]+)/i },
-    { site: 'mtgtop8', name: 'MTGTop8', view: 'link', rx: /^mtgtop8\.com\/(event\?[\w=&]*\bd=\d+)/i },
+    { site: 'mtgtop8', name: 'MTGTop8', view: 'api', rx: /^mtgtop8\.com\/event\?(?:[\w=]+&)*d=(\d+)/i },
+    { site: 'deckswin', name: 'decks.win', view: 'api', rx: /^decks\.win\/(l\/\w+|mtg\/entries\/[0-9a-f-]{36})/i },
+    { site: 'tcgplayer', name: 'TCGplayer', view: 'api', rx: /^infinite\.tcgplayer\.com\/magic-the-gathering\/deck\/[^/]+\/(\d+)/i },
+    { site: 'scryfall', name: 'Scryfall', view: 'api', rx: /^scryfall\.com\/@[^/]+\/decks\/([0-9a-f-]{36})/i },
+    { site: 'mtgo', name: 'MTGO', view: 'link', rx: /^mtgo\.com\/(?:[a-z]{2}\/)?decklist\/([\w-]+)/i },
+    { site: 'magicgg', name: 'Magic.gg', view: 'link', rx: /^magic\.gg\/decklists\/([\w-]+)/i },
+    { site: 'topdecked', name: 'TopDecked', view: 'link', rx: /^topdecked\.com\/decks\/([\w/-]+)/i },
+    { site: 'cubecobra', name: 'Cube Cobra', view: 'link', rx: /^cubecobra\.com\/cube\/(?:list|overview|deck)\/([\w-]+)/i },
+    { site: 'deckbox', name: 'Deckbox', view: 'link', rx: /^deckbox\.org\/sets\/(\d+)/i },
+    { site: 'edhrec', name: 'EDHREC', view: 'link', rx: /^edhrec\.com\/deckpreview\/([\w-]+)/i },
+    { site: 'hareruya', name: 'Hareruya', view: 'link', rx: /^hareruyamtg\.com\/(?:[a-z]{2}\/)?deck\/(\d+)/i },
     { site: 'mtgdecks', name: 'MTGDecks', view: 'link', rx: /^mtgdecks\.net\/([\w-]+\/[\w-]*decklist[\w-]*)/i },
   ];
 
   const URL_RX = /(?:https?:\/\/|www\.)[^\s<>"]+|\b(?:moxfield\.com|archidekt\.com|manapool\.com)\/[^\s<>"]+/gi;
   // Text made only of these words says nothing about the player ("Decklist:", "Deck link").
-  const FILLER = /^(?:(?:the|my|our|his|her|their|full|all|deck|decks|decklist|decklists|list|lists|link|links|url|here|is|are|on|at|for|in|this|video|moxfield|archidekt|manapool|mana pool|mtggoldfish|tappedout|today's|featured)\b[\s:,&/-]*)+$/i;
+  const FILLER = /^(?:(?:the|my|our|his|her|their|full|all|deck|decks|decklist|decklists|list|lists|link|links|url|here|is|are|on|at|for|in|this|video|moxfield|archidekt|manapool|mana pool|mtggoldfish|tappedout|deckstats|manabox|mtgtop8|tcgplayer|scryfall|aetherhub|and|every|each|cards?|prices?|with|of|today's|featured)\b[\s:,&/-]*)+$/i;
   const NOT_PLAYERS = /^(?:urza|thassa|yawgmoth|nykthos|today|week|this week|it|here|that|there|what|let|who)$/i;
 
   function matchSite(url) {

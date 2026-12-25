@@ -28,11 +28,25 @@ const cases = {
   'Commander at Home: Mana Pool lists': ['Decks: \n\nWort: https://manapool.com/lists/bfc653ee-690b-489e-a2ba-355504e8d7ff?ref=cah\n\nJorn: https://manapool.com/lists/6200eb30-37ba-4389-b535-48554990e655?ref=cah', [['', 'Wort'], ['', 'Jorn']]],
   'Shuffle Up & Play: bare links with a shared prefix': ['Shop at https://www.manapool.com/tcc\n►Decklists\n\nhttps://archidekt.com/decks/22418601/sup_kydele_chosen_of_kruphix\nhttps://archidekt.com/decks/22418610/sup_jorn_god_of_winter\nhttps://archidekt.com/decks/22418619/sup_shorikai_genesis_engine\n\n►Are you looking to play?', [['', 'Kydele Chosen Of Kruphix'], ['', 'Jorn God Of Winter'], ['', 'Shorikai Genesis Engine']]],
   'Skill Check: commander names above links': ['Deck lists-\n\nIan Malcolm, Chaotician: \nhttps://www.archidekt.com/decks/8201536/ian_malcolm_x\n\nOloro, Ageless Ascetic\nhttps://www.archidekt.com/decks/8362698/old_timers_oloro', [['', 'Ian Malcolm, Chaotician'], ['', 'Oloro, Ageless Ascetic']]],
+  'decks.win: title above a wordy link line': ['Boros Artifacts · 1st of 63 at Pauper Challenge 32\nFull list and every card: https://decks.win/l/bdarrmvs', [['', 'Boros Artifacts · 1st of 63 at Pauper Challenge 32']]],
   'duplicates and non-deck links': [`https://moxfield.com/ https://moxfield.com/users/Bob https://moxfield.com/decks/public\nBob: ${M(1)}\nBob: ${M(1)}/primer`, [['', 'Bob']]],
   'no links': ['Just a video', []],
 };
 for (const [name, [text, want]] of Object.entries(cases))
   test(name, () => assert.deepEqual(labels(text), want));
+
+test('more deck sites', () => {
+  const uuid = 'c6b91ee6-1656-4942-b76f-8c852d530ee4';
+  const got = MtgDeckParser.parse([
+    'https://deckstats.net/decks/800917-Marchesa-the-Black-Rose-EDH', 'https://deckstats.net/decks/38880/800917-marchesa/en', 'https://deckstats.net/decks/popular/',
+    'https://manabox.app/decks/OaRZQaeCQmu-gm2KUqzJIg', 'https://www.mtgtop8.com/event?e=1234&d=700000&f=PAU', 'https://decks.win/l/bdarrmvs',
+    'https://infinite.tcgplayer.com/magic-the-gathering/deck/Jace-Multiverse-Architech/554595/', `https://scryfall.com/@april/decks/${uuid}?as=visual&with=usd`,
+    'https://scryfall.com/card/eld/303/x', 'https://www.mtgo.com/decklist/pauper-challenge-32-2026-12-20', 'https://edhrec.com/commanders/x',
+  ].join('\n'));
+  assert.deepEqual(got.map(d => [d.site, d.id]), [
+    ['deckstats', '800917'], ['deckstats', '38880/800917'], ['manabox', 'OaRZQaeCQmu-gm2KUqzJIg'], ['mtgtop8', '700000'], ['deckswin', 'l/bdarrmvs'],
+    ['tcgplayer', '554595'], ['scryfall', uuid], ['mtgo', 'pauper-challenge-32-2026-12-20']]);
+});
 
 test('sites and ids', () => {
   const got = MtgDeckParser.parse(`a (${M(1)}).\nmoxfield.com/decks/BBBBBBBBBBBBBBBB\nhttps://www.mtggoldfish.com/deck/7830830#paper\nhttp://tappedout.net/mtg-decks/lavinia-x/`);
